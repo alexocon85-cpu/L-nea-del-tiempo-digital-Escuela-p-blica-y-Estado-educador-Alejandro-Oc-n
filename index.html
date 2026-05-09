@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Línea del tiempo: Escuela pública y Estado educador en México 1805–1922</title>
+    <style>
+        :root {
+            --azul: #1a5276;
+            --verde: #1e8449;
+            --rojo: #922b21;
+            --dorado: #b7950b;
+            --fondo: #f4f4f9;
+            --texto: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Georgia, serif;
+            background-color: var(--fondo);
+            color: var(--texto);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            max-width: 800px;
+        }
+
+        h1 {
+            color: var(--azul);
+            font-size: 2.2rem;
+            border-bottom: 3px solid var(--dorado);
+            padding-bottom: 10px;
+        }
+
+        .timeline-container {
+            width: 100%;
+            overflow-x: auto;
+            padding: 40px 0;
+            cursor: grab;
+            scrollbar-width: smooth;
+        }
+
+        .timeline-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .timeline-container::-webkit-scrollbar-thumb {
+            background: var(--azul);
+            border-radius: 10px;
+        }
+
+        .timeline {
+            display: flex;
+            padding: 0 50px;
+            position: relative;
+            min-width: max-content;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #ccc;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .event {
+            position: relative;
+            width: 300px;
+            margin: 0 40px;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .event:hover {
+            transform: translateY(-10px);
+        }
+
+        .marker {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid var(--azul);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s ease;
+        }
+
+        .content {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            margin-bottom: 30px; /* Superior */
+        }
+
+        .event:nth-child(even) .content {
+            margin-bottom: 0;
+            margin-top: 60px; /* Inferior */
+        }
+
+        .event:nth-child(even) {
+            flex-direction: column-reverse;
+        }
+
+        .year {
+            font-weight: bold;
+            font-size: 1.4rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .desc {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #555;
+        }
+
+        /* Colores por eje */
+        .eje-fundacional .marker { border-color: var(--dorado); }
+        .eje-fundacional .year { color: var(--dorado); }
+        .eje-fundacional .content { border-top: 5px solid var(--dorado); }
+
+        .eje-consolidacion .marker { border-color: var(--azul); }
+        .eje-consolidacion .year { color: var(--azul); }
+        .eje-consolidacion .content { border-top: 5px solid var(--azul); }
+
+        .eje-liberal .marker { border-color: var(--verde); }
+        .eje-liberal .year { color: var(--verde); }
+        .eje-liberal .content { border-top: 5px solid var(--verde); }
+
+        .eje-centralista .marker { border-color: var(--rojo); }
+        .eje-centralista .year { color: var(--rojo); }
+        .eje-centralista .content { border-top: 5px solid var(--rojo); }
+
+        footer {
+            margin-top: 50px;
+            font-size: 0.85rem;
+            color: #777;
+            text-align: center;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Línea del tiempo: Escuela pública y Estado educador en México 1805–1922</h1>
+        <div class="legend">
+            <div class="legend-item"><span class="dot" style="background: var(--dorado);"></span> Hitos fundacionales</div>
+            <div class="legend-item"><span class="dot" style="background: var(--azul);"></span> Consolidación estatal</div>
+            <div class="legend-item"><span class="dot" style="background: var(--verde);"></span> Avances liberales</div>
+            <div class="legend-item"><span class="dot" style="background: var(--rojo);"></span> Retrocesos centralistas</div>
+        </div>
+    </header>
+
+    <div class="timeline-container">
+        <div class="timeline">
+            <!-- 1805 -->
+            <div class="event eje-fundacional">
+                <div class="content">
+                    <span class="year">1805</span>
+                    <span class="title">Primer paso en Chihuahua</span>
+                    <p class="desc">Apertura de la primera escuela pública para niños auspiciada y supervisada por el ayuntamiento de la villa de Chihuahua [1, 2].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1808 -->
+            <div class="event eje-fundacional">
+                <div class="content">
+                    <span class="year">1808</span>
+                    <span class="title">Inclusión femenina inicial</span>
+                    <p class="desc">Establecimiento de la primera escuela pública para niñas, impulsada por las presiones de la Sociedad Vascongada de Amigos del País [2].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1821 -->
+            <div class="event eje-consolidacion">
+                <div class="content">
+                    <span class="year">1821</span>
+                    <span class="title">Principios de Cádiz</span>
+                    <p class="desc">Tras la Independencia, el gobierno nacional asume los principios educativos de las Cortes de Cádiz para una enseñanza universal y gratuita [3, 4].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1826 -->
+            <div class="event eje-liberal">
+                <div class="content">
+                    <span class="year">1826</span>
+                    <span class="title">Reglamento de Pueblos</span>
+                    <p class="desc">Chihuahua obliga a los ayuntamientos a abrir escuelas gratuitas bajo el método lancasteriano para uniformar contenidos y tiempos [3].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1827 -->
+            <div class="event eje-consolidacion">
+                <div class="content">
+                    <span class="year">1827</span>
+                    <span class="title">Intervención estatal</span>
+                    <p class="desc">El gobierno estatal comienza a financiar escuelas directamente, sustrayendo fondos de los ayuntamientos para pagar preceptores [5].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1831 -->
+            <div class="event eje-consolidacion">
+                <div class="content">
+                    <span class="year">1831</span>
+                    <span class="title">Expansión del sistema</span>
+                    <p class="desc">Se alcanzan 60 escuelas públicas en la entidad, un avance significativo respecto a las cuatro existentes una década atrás [5].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1835-1847 -->
+            <div class="event eje-centralista">
+                <div class="content">
+                    <span class="year">1835–1847</span>
+                    <span class="title">Crisis centralista</span>
+                    <p class="desc">Pérdida de autonomía local y recursos debido al centralismo y la guerra india, provocando el cierre de numerosas escuelas [6, 7].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1842 -->
+            <div class="event eje-liberal">
+                <div class="content">
+                    <span class="year">1842</span>
+                    <span class="title">Decreto de obligatoriedad</span>
+                    <p class="desc">El ministro Manuel Baranda declara la educación obligatoria, gratuita y libre, intentando consolidar un sistema nacional [7].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1857 -->
+            <div class="event eje-liberal">
+                <div class="content">
+                    <span class="year">1857</span>
+                    <span class="title">Retorno a los Estados</span>
+                    <p class="desc">Con la Constitución Federal, el control educativo vuelve a las entidades federativas, superando el bloqueo administrativo centralista [4].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1861 -->
+            <div class="event eje-consolidacion">
+                <div class="content">
+                    <span class="year">1861</span>
+                    <span class="title">Ley Reglamentaria</span>
+                    <p class="desc">Se promulga un proyecto educativo integral en Chihuahua que define objetivos, estrategias y un sistema de evaluación permanente [8].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1880 -->
+            <div class="event eje-consolidacion">
+                <div class="content">
+                    <span class="year">1880</span>
+                    <span class="title">Pacificación y reactivación</span>
+                    <p class="desc">La derrota de las tribus nómadas permite al gobierno estatal retomar el financiamiento y la normalidad en las instituciones escolares [5, 6].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1889-1891 -->
+            <div class="event eje-consolidacion">
+                <div class="content">
+                    <span class="year">1889–1891</span>
+                    <span class="title">Congresos Pedagógicos</span>
+                    <p class="desc">Encuentros nacionales que buscaron uniformar la enseñanza primaria y la formación docente bajo un espíritu laico [9].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1891 -->
+            <div class="event eje-liberal">
+                <div class="content">
+                    <span class="year">1891</span>
+                    <span class="title">Instrucción Obligatoria</span>
+                    <p class="desc">Ley aplicable al Distrito Federal que sirvió de modelo nacional para centralizar la normativa y el contenido ideológico [9, 10].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1905 -->
+            <div class="event eje-consolidacion">
+                <div class="content">
+                    <span class="year">1905</span>
+                    <span class="title">Secretaría de Instrucción</span>
+                    <p class="desc">Creación de la instancia federal bajo Justo Sierra, marcando la intención de unificar y centralizar el sistema nacional [10].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+
+            <!-- 1921-1922 -->
+            <div class="event eje-consolidacion">
+                <div class="content">
+                    <span class="year">1921–1922</span>
+                    <span class="title">Nacimiento de la SEP</span>
+                    <p class="desc">Paso definitivo para nacionalizar la educación, permitiendo al gobierno federal controlar normatividad, currículo y decisiones [1, 10].</p>
+                </div>
+                <div class="marker"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Fuente: Arredondo López, M.A. (2008). "La construcción del sistema educativo en México a través del caso de Chihuahua". Perfiles Educativos.
+    </footer>
+
+    <script>
+        const container = document.querySelector('.timeline-container');
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        container.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - container.offsetLeft;
+            scrollLeft = container.scrollLeft;
+        });
+        container.addEventListener('mouseleave', () => isDown = false);
+        container.addEventListener('mouseup', () => isDown = false);
+        container.addEventListener('mousemove', (e) => {
+            if(!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - container.offsetLeft;
+            const walk = (x - startX) * 2;
+            container.scrollLeft = scrollLeft - walk;
+        });
+    </script>
+</body>
+</html>
